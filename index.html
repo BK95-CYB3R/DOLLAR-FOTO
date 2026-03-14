@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clone Dashboard Ikhtisar</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.cdnfonts.com/css/sf-pro-display-all" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --bg-color: #ffffff; 
+            --sf-font: 'SF Pro Display', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            --border-color: #e5e5ea;
+            --text-main: #000000;
+            --text-sub: #1c1c1e;
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; margin: 0; padding: 0; }
+
+        body { 
+            font-family: var(--sf-font); 
+            background-color: #f2f2f7; 
+            padding: 30px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 20px; 
+        }
+
+        /* WIDGET BOX */
+        #dashboard-widget {
+            background: #ffffff;
+            width: 380px;
+            padding: 16px 16px 24px 16px;
+            border-radius: 10px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 19px; 
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 14px;
+            letter-spacing: 0.1px;
+        }
+
+        .info-icon { 
+            width: 13px;
+            height: 13px;
+            fill: #7c7c80; 
+            margin-top: 1px; 
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .card-value {
+            font-size: 16px; 
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.2px;
+        }
+
+        .card-label {
+            font-size: 13px; 
+            font-weight: 400;
+            color: var(--text-sub);
+        }
+
+        /* ADMIN PANEL */
+        .admin-panel { 
+            background: #1c1c1e; color: white; padding: 18px; 
+            border-radius: 12px; width: 380px; font-size: 12px; 
+        }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 10px; color: #aaa; margin-bottom: 4px; text-transform: uppercase; }
+        
+        .admin-panel input { 
+            width: 100%; padding: 10px; border-radius: 6px; border: none; 
+            background: #2c2c2e; color: white; font-size: 14px; font-family: var(--sf-font);
+            font-weight: 600;
+        }
+
+        .info-text { font-size: 11px; color: #4cd964; margin-top: 5px; display: block; }
+        
+        .btn-ss { 
+            width: 100%; padding: 12px; border: none; border-radius: 8px; 
+            cursor: pointer; font-weight: 700; font-size: 13px; color: white; 
+            background: #007aff; margin-top: 10px; transition: 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="dashboard-widget">
+        <div class="header-title">
+            Ikhtisar
+            <svg class="info-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-value" id="disp-tayangan">6.196</div>
+                <div class="card-label">Tayangan</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-value">US$<span id="disp-pendapatan">1,24</span></div>
+                <div class="card-label">Pendapatan</div>
+            </div>
+
+            <div class="card">
+                <div class="card-value" id="disp-interaksi">2.086</div>
+                <div class="card-label">Interaksi</div>
+            </div>
+
+            <div class="card">
+                <div class="card-value" id="disp-pengikut">25</div>
+                <div class="card-label">pengikut bersih</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-panel">
+        <div class="field">
+            <label>Jumlah Tayangan</label>
+            <input type="text" id="in-tayangan" value="6.196">
+            <span class="info-text">Rate: $0,20 / 1k Tayangan</span>
+        </div>
+        
+        <div class="field">
+            <label>Interaksi (Bisa diedit)</label>
+            <input type="text" id="in-interaksi" value="2.086">
+        </div>
+
+        <div class="field">
+            <label>Pengikut Bersih (Bisa diedit)</label>
+            <input type="text" id="in-pengikut" value="25">
+        </div>
+
+        <button class="btn-ss" onclick="takeSS()">UNDUH GAMBAR HD</button>
+    </div>
+
+    <script>
+        const inTayangan = document.getElementById('in-tayangan');
+        const inInteraksi = document.getElementById('in-interaksi');
+        const inPengikut = document.getElementById('in-pengikut');
+
+        const dispTayangan = document.getElementById('disp-tayangan');
+        const dispPendapatan = document.getElementById('disp-pendapatan');
+        const dispInteraksi = document.getElementById('disp-interaksi');
+        const dispPengikut = document.getElementById('disp-pengikut');
+
+        function formatRibuan(angka) {
+            return angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        inTayangan.addEventListener('input', function() {
+            let rawTayangan = this.value.replace(/[^0-9]/g, '');
+            let numTayangan = parseInt(rawTayangan, 10) || 0;
+
+            this.value = formatRibuan(rawTayangan);
+            dispTayangan.innerText = formatRibuan(rawTayangan) || '0';
+
+            // LOGIKA: $0,20 per 1000 tayangan
+            let kalkulasiPendapatan = (numTayangan / 1000) * 0.2;
+            dispPendapatan.innerText = kalkulasiPendapatan.toFixed(2).replace('.', ',');
+
+            // Rasio Interaksi Otomatis (~33%)
+            let kalkulasiInteraksi = Math.round(numTayangan * 0.336);
+            inInteraksi.value = formatRibuan(kalkulasiInteraksi);
+            dispInteraksi.innerText = formatRibuan(kalkulasiInteraksi);
+
+            // Rasio Pengikut Otomatis (4 per 1000)
+            let kalkulasiPengikut = Math.round((numTayangan / 1000) * 4);
+            inPengikut.value = formatRibuan(kalkulasiPengikut);
+            dispPengikut.innerText = formatRibuan(kalkulasiPengikut);
+        });
+
+        // Input manual lainnya
+        inInteraksi.addEventListener('input', function() {
+            let val = this.value.replace(/[^0-9]/g, '');
+            this.value = formatRibuan(val);
+            dispInteraksi.innerText = formatRibuan(val) || '0';
+        });
+
+        inPengikut.addEventListener('input', function() {
+            let val = this.value.replace(/[^0-9]/g, '');
+            this.value = formatRibuan(val);
+            dispPengikut.innerText = formatRibuan(val) || '0';
+        });
+
+        // Screenshot
+        function takeSS() {
+            const element = document.getElementById('dashboard-widget');
+            html2canvas(element, { backgroundColor: "#ffffff", scale: 4, useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Dashboard_Ikhtisar_0.2.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
